@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wheelburrow Wattage Worker Outerer</title>
+<meta name="claude:search" content="A campervan power planner. Set your 12V battery size, add loads like a fridge, lights, inverter and induction hob, add sources like solar and Victron chargers, and see how many amp-hours per day you use and how long the battery lasts. Cartoon icons on a wooden campervan theme; saves to a file to move between phones. Also called an off-grid van power calculator.">
+<meta name="theme-color" content="#5a3a22">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wattage Worker">
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--wood-d:#4a2f1c;--wood:#8a5a32;--wood-l:#c68b4e;--cream:#fff6e0;--paper:#fdecc4;--ink:#3d2817;--teal:#2f8f83;--mustard:#f2b53a;--tomato:#d94a34;--sky:#4aa3d8;--leaf:#4f8f3a;--muted:#7a6248;--shadow:rgba(40,20,5,.3);--page:#b98355}
+@media (prefers-color-scheme:dark){:root{--wood-d:#1f1209;--wood:#5e3d22;--wood-l:#8a5d33;--cream:#3a2a1c;--paper:#4a3623;--ink:#f6e6c8;--teal:#3fb3a3;--tomato:#f07a63;--leaf:#8ccf6d;--muted:#cdb28d;--shadow:rgba(0,0,0,.55);--page:#3a2616}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:600 16px/1.35 Nunito,system-ui,sans-serif;color:var(--ink);background-color:var(--page);background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 9px),repeating-linear-gradient(0deg,transparent 0 118px,rgba(0,0,0,.25) 118px 121px);padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:600px;margin:0 auto;padding:0 12px}
+header.sign{margin:calc(12px + env(safe-area-inset-top)) 0 14px;padding:10px 14px;border:3px solid var(--wood-d);border-radius:18px;background:linear-gradient(180deg,var(--wood),var(--wood-d));box-shadow:0 4px 0 var(--wood-d),0 8px 14px var(--shadow);display:flex;gap:10px;align-items:center;color:#fff6e0}
+header h1{font:700 20px/1.1 Fredoka,Nunito,sans-serif;margin:0;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+header p{margin:3px 0 0;font-size:13px;opacity:.92}
+.card{background:var(--cream);border:3px solid var(--wood-d);border-radius:18px;box-shadow:0 4px 0 var(--wood-d),0 8px 14px var(--shadow);padding:12px;margin:0 0 16px}
+.h2{font:600 18px Fredoka,sans-serif;margin:0 0 8px}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 8px;color:#fff6e0;font:700 20px Fredoka,sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.dim{color:var(--muted);font-weight:600}
+.warn{color:var(--tomato);font-weight:800}
+.empty{background:var(--cream);border:3px dashed var(--wood-d);border-radius:16px;padding:14px;text-align:center;color:var(--muted)}
+</style>
+<div class="wrap"><div id="app"></div></div>
+<nav id="nav"></nav>
+<div id="modal"></div>
+<div id="toast" class="toast" hidden></div>
+<div id="bubble" class="bubble" hidden></div>
+<style>
+.item{background:var(--cream);border:3px solid var(--wood-d);border-radius:16px;margin-bottom:10px;box-shadow:0 3px 0 var(--wood-d)}
+.item.off{opacity:.55}
+.item .row{display:flex;align-items:center;gap:8px;padding:8px}
+.head{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;text-align:left;font:inherit;padding:0;cursor:pointer}
+.ico{flex:none;width:50px;height:50px;border-radius:14px;background:#fff2d2;border:2.5px solid var(--wood);display:grid;place-items:center}
+.nm{flex:1;min-width:0}
+.nm b{display:block;font:600 16px Fredoka,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm small{display:block;color:var(--muted);font-size:12.5px;line-height:1.25}
+.res{font:700 15px Fredoka,sans-serif;text-align:right;white-space:nowrap}
+.res small{display:block;font:700 11px Nunito,sans-serif;color:var(--muted)}
+.neg{color:var(--tomato)}.pos{color:var(--leaf)}
+.chev{color:var(--muted);font-size:14px}
+.sw{flex:none;width:46px;height:28px;border-radius:999px;border:2.5px solid var(--wood-d);background:#b9a687;position:relative;cursor:pointer;padding:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff6e0;border:2px solid var(--wood-d);transition:left .15s}
+.sw.on{background:#6fae55}.sw.on::after{left:20px}
+.ed{padding:2px 12px 12px;border-top:2px dashed var(--wood-l)}
+.fld{margin-top:10px}.fld>label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin-bottom:3px}
+.hint{font-size:12px;color:var(--muted);margin-top:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;border:2.5px solid var(--wood);background:var(--paper);color:var(--ink);border-radius:10px;padding:8px 10px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--teal);height:32px}
+textarea{resize:vertical}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:700 14px Nunito,sans-serif;border:2.5px solid var(--wood-d);background:var(--paper);color:var(--ink);border-radius:999px;padding:5px 11px;cursor:pointer}
+.chip.sel{background:var(--mustard);color:#3d2817}
+.btn{font:600 16px Fredoka,sans-serif;border:3px solid var(--wood-d);background:var(--mustard);color:#3d2817;border-radius:14px;padding:9px 14px;box-shadow:0 3px 0 var(--wood-d);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.teal{background:var(--teal);color:#fff6e0}.btn.red{background:var(--tomato);color:#fff6e0}.btn.ghost{background:var(--paper);color:var(--ink)}
+.btn.small{padding:4px 11px;font-size:15px}.btn:disabled{opacity:.5}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.calc{margin-top:12px;background:var(--paper);border:2.5px dashed var(--wood);border-radius:12px;padding:8px 10px;font-size:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{border:2.5px solid var(--wood-d);border-radius:14px;padding:8px 10px;background:var(--paper)}
+.stat .k{font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.stat .v{font:700 22px/1.15 Fredoka,sans-serif}
+.stat .s{font-size:12.5px;color:var(--muted)}
+.sticky{position:sticky;top:0;z-index:5;margin:0 -12px 12px;padding:8px 14px;background:var(--wood-d);color:#fff6e0;font:600 15px Fredoka,sans-serif;display:flex;justify-content:space-between;gap:8px;border-bottom:3px solid rgba(0,0,0,.3)}
+.lv{display:inline-block;font:800 11px Nunito,sans-serif;border-radius:999px;padding:0 8px;border:2px solid var(--wood-d);line-height:16px}
+.lv.low{background:#9bd47e;color:#24380f}.lv.med{background:#f2b53a;color:#3d2817}.lv.high{background:#ee7b66;color:#3d1208}
+.bars{display:grid;gap:7px;margin-top:6px}
+.brow{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;font-size:13px}
+.brow .ib{width:30px;height:30px;border-radius:9px;background:#fff2d2;border:2px solid var(--wood);display:grid;place-items:center}
+.bt{height:20px;border-radius:10px;background:var(--paper);border:2px solid var(--wood-d);overflow:hidden;position:relative}
+.bt i{display:block;height:100%;border-radius:8px}
+.bt span{position:absolute;left:8px;top:0;line-height:16px;font-size:12px;white-space:nowrap;color:#3d2817;font-weight:800}
+.i-low{background:#9bd47e}.i-med{background:#f2b53a}.i-high{background:#ee7b66}
+.chart{width:100%;height:auto;display:block}.tx{fill:var(--ink);font-family:Nunito,sans-serif;font-weight:800}
+.chart+.mini{margin-top:6px}.mini{font:600 12.5px Nunito,sans-serif;color:var(--muted)}
+.scroller{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.scroller .tile{flex:none;width:86px;scroll-snap-align:start}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--paper);border:2.5px solid var(--wood);border-radius:14px;padding:8px 4px;font:600 13px/1.1 Fredoka,sans-serif;color:var(--ink);text-align:center;cursor:pointer}
+.tile.sel{background:var(--mustard);color:#3d2817;border-color:var(--wood-d)}
+.tile small{font:700 11px Nunito,sans-serif;opacity:.75}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pctrow{display:flex;align-items:center;gap:10px}.pctrow input[type=number]{width:84px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:linear-gradient(180deg,var(--wood),var(--wood-d));border-top:3px solid var(--wood-d);padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center}
+nav button{flex:1;max-width:140px;font:600 14px Fredoka,sans-serif;border:2.5px solid var(--wood-d);border-radius:14px;background:var(--wood-l);color:#3d2817;padding:5px 2px;cursor:pointer;line-height:1.1}
+nav button b{display:block;font-size:20px}
+nav button.on{background:var(--mustard);box-shadow:0 2px 0 var(--wood-d)}
+.ov{position:fixed;inset:0;background:rgba(30,15,5,.62);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--cream);border:3px solid var(--wood-d);border-radius:20px 20px 0 0;width:100%;max-width:600px;max-height:86vh;overflow:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.modal h3{font:600 19px Fredoka,sans-serif;margin:0 0 4px}.modal h4{font:600 15px Fredoka,sans-serif;margin:12px 0 6px;color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:var(--wood-d);color:#fff6e0;padding:8px 14px;border-radius:999px;z-index:30;font:600 14px Fredoka,sans-serif;max-width:90vw;text-align:center}
+.toast[hidden]{display:none}
+.big{font:700 30px/1.1 Fredoka,sans-serif}
+textarea.json{font:12px ui-monospace,monospace;height:120px}
+.tip{background:var(--paper);border-left:6px solid var(--teal);border-radius:8px;padding:8px 10px;font-size:14px;margin-top:10px}
+.crit{background:none;border:0;padding:0;cursor:pointer;line-height:0;-webkit-tap-highlight-color:transparent}
+header.sign{position:relative}
+.crit.top{position:absolute;right:14px;top:-26px;height:26px;overflow:hidden;padding:0}
+.peekrow{display:flex;justify-content:flex-end;gap:18px;margin:6px 18px -6px}
+.crit.peek{height:38px;overflow:hidden;padding:0}
+.crit.wig svg{animation:wig .5s}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.bubble{position:fixed;z-index:40;background:#fff6e0;color:#3d2817;border:3px solid #4a2f1c;border-radius:16px;padding:6px 14px;font:700 17px Fredoka,sans-serif;box-shadow:0 3px 0 #4a2f1c}
+.bubble::after{content:"";position:absolute;left:var(--tail,20px);bottom:-11px;width:14px;height:14px;background:#fff6e0;border-right:3px solid #4a2f1c;border-bottom:3px solid #4a2f1c;transform:translateX(-50%) rotate(45deg)}
+.bubble[hidden]{display:none}
+</style>
+<script>
+'use strict';
+const APP='wheelburrow-wattage-worker-outerer',KEY='wwwo.v1',MAX=20,O='#3d2817';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const cid=x=>String(x||'').replace(/[^a-z0-9]/gi,'').slice(0,12)||uid();
+const num=(v,d)=>{const x=(typeof v==='string'&&v.trim()==='')||v===null||typeof v==='boolean'||v===undefined?NaN:+v;return Number.isFinite(x)?x:d};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=(x,d=1)=>{if(!isFinite(x))return '∞';let r=Number(x.toFixed(d));if(Object.is(r,-0))r=0;return r.toLocaleString('en-GB',{maximumFractionDigits:d})};
+const dur=d=>!isFinite(d)?'for ever':d<1?n(d*24,0)+' hours':n(d,1)+' days';
+const LV=p=>p<3?['low','Low']:p<8?['med','Medium']:['high','High'];
+
+/* ---------- cartoon icons (48x48) ---------- */
+const FACE=(x,y,s=1,c=O)=>`<g fill="${c}" stroke="none"><circle cx="${x-4*s}" cy="${y}" r="${1.5*s}"/><circle cx="${x+4*s}" cy="${y}" r="${1.5*s}"/></g><path d="M${x-2.5*s} ${y+3*s}q${2.5*s} ${2.5*s} ${5*s} 0" fill="none" stroke="${c}" stroke-width="1.6"/><g fill="#ff8fa3" stroke="none" opacity=".85"><circle cx="${x-7*s}" cy="${y+3*s}" r="${1.7*s}"/><circle cx="${x+7*s}" cy="${y+3*s}" r="${1.7*s}"/></g>`;
+const hob=(t,r,c)=>`<rect x="4" y="11" width="40" height="27" rx="7" fill="#7c8596"/><circle cx="16" cy="22" r="${r}" fill="${c}"/><circle cx="16" cy="22" r="${r/2}" fill="#ffd166" stroke="none"/><circle cx="33" cy="22" r="${r}" fill="${c}"/><circle cx="33" cy="22" r="${r/2}" fill="#ffd166" stroke="none"/><text x="24" y="35.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="8" fill="#fff6e0" stroke="none">${t}</text>`;
+const blanket=(c,l)=>`<path d="M5 13q19-6 38 0v23q-19 6-38 0z" fill="${c}"/><path d="M10 19q3.5-3 7 0t7 0t7 0t7 0" fill="none" stroke="${l}" stroke-width="2"/>${FACE(24,26)}<path d="M43 30q4 1 3 6" fill="none"/>`;
+const ICONS={
+inverter:`<rect x="6" y="13" width="36" height="24" rx="6" fill="#4aa3d8"/><path d="M14 13v-3M34 13v-3M14 37v3M34 37v3"/><path d="M12 21h6M12 25h6" stroke="#fff6e0" stroke-width="2"/>${FACE(31,22,.9)}<path d="M20 32q2-3 4 0t4 0t4 0t4 0" fill="none" stroke="#fff6e0" stroke-width="2"/>`,
+hob800:hob('800W',5.5,'#ff8a3d'),hob1600:hob('1600W',7,'#e0553f'),
+blanket240:blanket('#ff8a3d','#ffe0b0'),blanket12:blanket('#4aa3d8','#d6ecfa'),
+mains:`<rect x="9" y="7" width="30" height="26" rx="9" fill="#ffd166"/><rect x="14" y="33" width="4.5" height="9" rx="1.5" fill="#cfd4dc"/><rect x="29.5" y="33" width="4.5" height="9" rx="1.5" fill="#cfd4dc"/><rect x="21.8" y="33" width="4.5" height="7" rx="1.5" fill="#cfd4dc"/>${FACE(24,19)}`,
+fairy:`<path d="M3 10Q13 30 24 20Q35 30 45 10" fill="none"/><g stroke-width="2"><circle cx="8" cy="22" r="3.8" fill="#ff8fa3"/><circle cx="14" cy="27" r="3.8" fill="#ffd166"/><circle cx="24" cy="25" r="3.8" fill="#6fd3c4"/><circle cx="35" cy="27" r="3.8" fill="#ff8a3d"/><circle cx="40" cy="22" r="3.8" fill="#ff8fa3"/></g><path d="M12 40l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5zM36 38l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#ffd166" stroke-width="1.4"/>`,
+phone:`<rect x="14" y="5" width="20" height="38" rx="5" fill="#2f8f83"/><rect x="17" y="10" width="14" height="27" rx="2.5" fill="#fff6e0" stroke="none"/>${FACE(24,17,.85)}<path d="M25.5 23 20 31h4l-1.5 6 6-8h-4z" fill="#f2b53a" stroke-width="1.6"/>`,
+usb:`<rect x="5" y="10" width="38" height="30" rx="8" fill="#6fae55"/><rect x="10" y="15" width="12" height="8" rx="2" fill="#2b2b2b"/><rect x="26" y="15" width="12" height="8" rx="2" fill="#2b2b2b"/><path d="M12 19h8M28 19h8" stroke="#cfd4dc" stroke-width="1.8"/>${FACE(24,31,.9)}`,
+spots:`<rect x="3" y="5" width="42" height="5" rx="2" fill="#a8703f"/><path d="M7 10h12v3a6 6 0 0 1-12 0zM29 10h12v3a6 6 0 0 1-12 0z" fill="#cfd4dc"/><path d="M8 21 2 43h22L18 21zM30 21l-6 22h22l-6-22z" fill="#ffe27a" stroke="none" opacity=".9"/>`,
+fridge:`<rect x="12" y="4" width="24" height="40" rx="6" fill="#8fd9cf"/><path d="M12 18h24"/><path d="M17 11v4M17 23v7" stroke-width="2.6"/>${FACE(27,32,.85)}`,
+pump:`<rect x="6" y="20" width="24" height="17" rx="6" fill="#e0553f"/><circle cx="34" cy="29" r="9" fill="#4aa3d8"/><rect x="31.5" y="10" width="5" height="11" rx="1.5" fill="#cfd4dc"/><path d="M41 4c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z" fill="#7cc4ee" stroke-width="1.8"/>${FACE(17,28,.8)}<path d="M34 25c2 2.5 3 3.5 3 5a3 3 0 0 1-6 0c0-1.5 1-2.5 3-5z" fill="#fff6e0" stroke="none"/>`,
+laptop:`<rect x="8" y="8" width="32" height="23" rx="3.5" fill="#7c8596"/><rect x="11.5" y="11.5" width="25" height="16" rx="1.5" fill="#fff6e0" stroke="none"/>${FACE(24,18,.9)}<path d="M3 35h42l-3 6H6z" fill="#cfd4dc"/>`,
+heater:`<rect x="7" y="12" width="34" height="26" rx="7" fill="#7c8596"/><path d="M14 38v3M34 38v3"/><path d="M24 14c5 5 8 8 8 13a8 8 0 0 1-16 0c0-3 2-5 4-7 0 3 1 4 2 4 0-4 0-6 2-10z" fill="#ff8a3d" stroke-width="2"/><path d="M24 25c3 3 4 4 4 6a4 4 0 0 1-8 0c0-2 2-3 4-6z" fill="#ffd166" stroke="none"/><circle cx="22.5" cy="31" r="1" fill="${O}" stroke="none"/><circle cx="25.5" cy="31" r="1" fill="${O}" stroke="none"/>`,
+fan:`<circle cx="24" cy="21" r="17" fill="#cfe8f7"/><g fill="#6fae55" stroke-width="2"><ellipse cx="24" cy="12.5" rx="4.5" ry="7"/><ellipse cx="24" cy="12.5" rx="4.5" ry="7" transform="rotate(90 24 21)"/><ellipse cx="24" cy="12.5" rx="4.5" ry="7" transform="rotate(180 24 21)"/><ellipse cx="24" cy="12.5" rx="4.5" ry="7" transform="rotate(270 24 21)"/></g><circle cx="24" cy="21" r="4.5" fill="#f2b53a"/><circle cx="22.4" cy="20.5" r=".9" fill="${O}" stroke="none"/><circle cx="25.6" cy="20.5" r=".9" fill="${O}" stroke="none"/><path d="M24 38v4M15 44h18"/>`,
+bolt:`<rect x="6" y="6" width="36" height="36" rx="11" fill="#ffd166"/><path d="M27 11 15 26h8l-3 11 13-16h-8z" fill="#ff8a3d" stroke-width="2"/>`,
+solar:`<path d="M9 22h32l4 19H5z" fill="#2c5fa8"/><path d="M17 22l-2 19M25 22v19M33 22l2 19M7 31.5h34" stroke="#9cc4f2" stroke-width="1.6" fill="none"/><circle cx="34" cy="10" r="6" fill="#ffd166"/><path d="M34 1v2M34 17v2M25 10h2M41 10h2M27.5 3.5 29 5M40.5 3.5 39 5" stroke-width="2"/><circle cx="32.2" cy="9.3" r=".9" fill="${O}" stroke="none"/><circle cx="35.8" cy="9.3" r=".9" fill="${O}" stroke="none"/><path d="M32.5 12q1.5 1.5 3 0" fill="none" stroke-width="1.3"/>`,
+acdc:`<rect x="7" y="7" width="34" height="29" rx="7" fill="#3a7bd5"/><path d="M24 36v5q0 3 3 3h9" fill="none"/>${FACE(24,16,.9,'#fff6e0')}<text x="24" y="31" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="8" fill="#fff6e0" stroke="none">AC·DC</text>`,
+dcdc:`<rect x="7" y="7" width="34" height="29" rx="7" fill="#f28a30"/><path d="M24 36v5q0 3 3 3h9" fill="none"/>${FACE(24,16,.9)}<text x="24" y="31" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="8" fill="#3d2817" stroke="none">DC·DC</text>`,
+bluetti:`<path d="M16 12V8h16v4" fill="none"/><rect x="6" y="12" width="36" height="29" rx="7" fill="#34495e"/><rect x="7.2" y="32" width="33.6" height="4" fill="#6fae55" stroke="none"/>${FACE(24,21,1,'#fff6e0')}`,
+mouse:`<ellipse cx="24" cy="45" rx="15" ry="9" fill="#cfd4dc"/><circle cx="12" cy="14" r="8.5" fill="#cfd4dc"/><circle cx="36" cy="14" r="8.5" fill="#cfd4dc"/><circle cx="12" cy="14" r="4.5" fill="#ffb3c1" stroke="none"/><circle cx="36" cy="14" r="4.5" fill="#ffb3c1" stroke="none"/><ellipse cx="24" cy="28" rx="17" ry="14.5" fill="#cfd4dc"/><circle cx="18" cy="25.5" r="2.1" fill="${O}" stroke="none"/><circle cx="30" cy="25.5" r="2.1" fill="${O}" stroke="none"/><ellipse cx="24" cy="31.5" rx="3" ry="2.3" fill="#ff8fa3"/><path d="M24 34v2M21.5 37.5q2.5 2 5 0" fill="none" stroke-width="1.6"/><path d="M13 32 3 30M13 35 3 36M35 32l10-2M35 35l10 1" stroke-width="1.4"/><g fill="#ff8fa3" stroke="none" opacity=".8"><circle cx="13" cy="31" r="2.2"/><circle cx="35" cy="31" r="2.2"/></g>`,
+fox:`<path d="M5 25 8 4l14 11zM43 25 40 4 26 15z" fill="#f28a30"/><path d="M10 20 11 9l7 6zM38 20 37 9l-7 6z" fill="#fff6e0" stroke="none"/><path d="M5 27Q5 14 24 14Q43 14 43 27Q43 41 24 45Q5 41 5 27z" fill="#f28a30"/><path d="M6 29Q15 31 24 41Q33 31 42 29Q40 40 24 44Q8 40 6 29z" fill="#fff6e0" stroke="none"/><circle cx="17" cy="26" r="2.1" fill="${O}" stroke="none"/><circle cx="31" cy="26" r="2.1" fill="${O}" stroke="none"/><ellipse cx="24" cy="38" rx="3.2" ry="2.5" fill="${O}" stroke="none"/><path d="M24 40.5v2M21 43q3 2 6 0" fill="none" stroke-width="1.5"/><g fill="#ff8fa3" stroke="none" opacity=".75"><circle cx="11.5" cy="32" r="2.2"/><circle cx="36.5" cy="32" r="2.2"/></g>`,
+srcother:`<rect x="5" y="13" width="34" height="25" rx="6" fill="#6fae55"/><rect x="39" y="21" width="5" height="9" rx="1.5" fill="#cfd4dc"/><path d="M12 26h8M16 22v8" stroke="#fff6e0" stroke-width="3"/>${FACE(31,24,.75)}`
+};
+const ico=(k,s=44)=>`<svg viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true"><g stroke="${O}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${ICONS[k]||ICONS.bolt}</g></svg>`;
+const VAN=`<svg viewBox="0 0 64 44" width="66" height="46" aria-hidden="true"><g stroke="${O}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><rect x="14" y="4" width="26" height="6" rx="1.5" fill="#2c5fa8"/><path d="M4 36V16q0-6 6-6h30q4 0 7 4l9 10q2 3 2 6v6z" fill="#2f8f83"/><path d="M4 29h57" fill="none" stroke="#fff6e0"/><path d="M9 15h13v9H9zM26 15h13q2 0 4 3l3 6H26z" fill="#cfe8f7"/><circle cx="17" cy="37" r="6.5" fill="${O}"/><circle cx="49" cy="37" r="6.5" fill="${O}"/><circle cx="17" cy="37" r="2.4" fill="#d9a566" stroke="none"/><circle cx="49" cy="37" r="2.4" fill="#d9a566" stroke="none"/><circle cx="58" cy="26" r="2" fill="#ffd166" stroke-width="1.4"/></g></svg>`;
+const ICON_ORDER=['laptop','phone','usb','fridge','fairy','spots','pump','blanket12','heater','fan','bolt','hob800','hob1600','blanket240','mains','inverter','solar','acdc','dcdc','bluetti','srcother'];
+
+/* ---------- presets ---------- */
+const LOAD_PRESETS=[
+{k:'laptop12',name:'Laptop charger (12V)',icon:'laptop',volts:12,w:65,hours:3,duty:70},
+{k:'phone',name:'Phone charger',icon:'phone',volts:12,w:18,hours:2},
+{k:'usb',name:'USB sockets',icon:'usb',volts:12,w:15,hours:3},
+{k:'fridge',name:'Fridge',icon:'fridge',volts:12,w:45,hours:24,duty:35},
+{k:'fairy',name:'Fairy lights',icon:'fairy',volts:12,w:5,hours:4},
+{k:'spots',name:'Spotlights',icon:'spots',volts:12,w:12,hours:4},
+{k:'pump',name:'Water pump',icon:'pump',volts:12,w:60,hours:.25},
+{k:'blanket12',name:'Electric blanket (12V)',icon:'blanket12',volts:12,w:60,hours:3,duty:60},
+{k:'heater',name:'Diesel heater',icon:'heater',volts:12,w:30,hours:8,duty:50},
+{k:'fan',name:'Fan',icon:'fan',volts:12,w:12,hours:6},
+{k:'other12',name:'Custom 12V device',icon:'bolt',volts:12,w:20,hours:1},
+{k:'hob800',name:'Induction hob 800W',icon:'hob800',volts:240,w:800,hours:.5},
+{k:'hob1600',name:'Induction hob 1600W',icon:'hob1600',volts:240,w:1600,hours:.4},
+{k:'blanket240',name:'Electric blanket (mains)',icon:'blanket240',volts:240,w:100,hours:3,duty:50},
+{k:'laptop240',name:'Laptop (mains charger)',icon:'laptop',volts:240,w:65,hours:3,duty:70},
+{k:'other240',name:'Custom mains device',icon:'mains',volts:240,w:100,hours:1}];
+const QUICK_ADD=['laptop12','phone','usb','fairy','spots','fan','pump'];
+const SEASON={winter:{l:'Winter',e:'❄️',h:1.3},spring:{l:'Spring',e:'🌸',h:3.6},summer:{l:'Summer',e:'☀️',h:5.5},autumn:{l:'Autumn',e:'🍂',h:2.8}};
+const WEATHER={sunny:{l:'Sunny',e:'☀️',f:1},bright:{l:'Bright cloud',e:'🌤️',f:.65},overcast:{l:'Overcast',e:'☁️',f:.3},rain:{l:'Rainy',e:'🌧️',f:.15}};
+const SHADE={open:{l:'Open sky',e:'🏞️',f:1},part:{l:'Part shade',e:'🌳',f:.55},trees:{l:'Under trees',e:'🌲',f:.2}};
+const solarH=s=>Math.round(SEASON[s.season].h*WEATHER[s.weather].f*SHADE[s.shade].f*0.8*100)/100;
+
+const mkLoad=p=>({id:uid(),kind:'load',k:p.k,name:p.name,icon:p.icon,volts:p.volts,mode:'W',value:p.w,hours:p.hours,duty:p.duty||100,from:'house',on:true,note:''});
+const preset=k=>LOAD_PRESETS.find(p=>p.k===k)||LOAD_PRESETS[0];
+function mkSrc(k){
+ const b={id:uid(),kind:'source',on:true,to:'house',note:''};
+ if(k==='solar'){const s={...b,type:'solar',name:'Solar panels',icon:'solar',watts:480,season:'spring',weather:'bright',shade:'open'};s.eqH=solarH(s);return s}
+ if(k.startsWith('acdc'))return{...b,type:'acdc',name:'Victron mains charger',icon:'acdc',amps:{acdc15:15,acdc75:7.5}[k]||30,hours:2};
+ if(k.startsWith('dcdc'))return{...b,type:'dcdc',name:'Victron DC-DC charger',icon:'dcdc',amps:k==='dcdc25'?25:50,hours:1.5};
+ return{...b,type:'other',name:'Other source',icon:'srcother',mode:'W',value:100,hours:2};
+}
+
+/* ---------- state ---------- */
+function cleanLoad(x){x=x||{};return{id:cid(x.id),kind:'load',k:x.k?String(x.k).slice(0,20):undefined,name:String(x.name||'Device').slice(0,60),icon:ICONS[x.icon]?x.icon:'bolt',volts:x.volts==240?240:12,mode:x.mode==='A'?'A':'W',value:Math.max(0,num(x.value,10)),hours:clamp(num(x.hours,1),0,24),duty:clamp(num(x.duty,100),0,100),from:x.from==='bluetti'?'bluetti':'house',on:x.on!==false,note:String(x.note||'').slice(0,500)}}
+function cleanSrc(x){x=x||{};const type=['solar','acdc','dcdc','other'].includes(x.type)?x.type:'other';
+ const d=mkSrc(type==='solar'?'solar':type==='acdc'?'acdc30':type==='dcdc'?'dcdc50':'other');
+ const o={...d,id:cid(x.id),name:String(x.name||d.name).slice(0,60),icon:ICONS[x.icon]?x.icon:d.icon,on:x.on!==false,to:x.to==='bluetti'?'bluetti':'house',note:String(x.note||'').slice(0,500)};
+ if(type==='solar'){o.watts=Math.max(0,num(x.watts,480));o.season=SEASON[x.season]?x.season:'spring';o.weather=WEATHER[x.weather]?x.weather:'bright';o.shade=SHADE[x.shade]?x.shade:'open';o.eqH=Math.max(0,num(x.eqH,solarH(o)))}
+ else if(type==='other'){o.mode=x.mode==='A'?'A':'W';o.value=Math.max(0,num(x.value,100));o.hours=clamp(num(x.hours,2),0,24)}
+ else{o.amps=Math.max(0,num(x.amps,d.amps));o.hours=clamp(num(x.hours,d.hours),0,24)}
+ return o}
+function defaults(){return clean({battery:{ah:200,chem:'lifepo4',usable:90,soc:100},
+ loads:['fridge','spots','fairy','laptop12','phone','pump'].map(k=>mkLoad(preset(k))),
+ sources:[mkSrc('solar'),mkSrc('dcdc50')],quick:mkLoad(preset('laptop12'))},true)}
+function clean(r,keep){
+ if(!r||typeof r!=='object')return defaults();
+ const b=r.battery||{},i=r.inverter||{},z=r.bluetti||{};
+ const chem=b.chem==='lead'?'lead':'lifepo4';
+ return{
+  battery:{ah:clamp(num(b.ah,200),1,5000),chem,usable:clamp(num(b.usable,chem==='lead'?50:90),10,100),soc:clamp(num(b.soc,100),0,100)},
+  inverter:{enabled:i.enabled!==false,name:String(i.name||'Renogy 1000W inverter').slice(0,60),ratedW:Math.max(1,num(i.ratedW,1000)),eff:clamp(num(i.eff,90),50,100),idleW:Math.max(0,num(i.idleW,10)),auto:i.auto!==false,hours:clamp(num(i.hours,6),0,24),note:String(i.note||'').slice(0,500)},
+  bluetti:{enabled:!!z.enabled,name:String(z.name||'Bluetti power bank').slice(0,60),wh:Math.max(1,num(z.wh,1000)),soc:clamp(num(z.soc,100),0,100),acEff:clamp(num(z.acEff,85),50,100),dcEff:clamp(num(z.dcEff,92),50,100),chEff:clamp(num(z.chEff,90),50,100),note:String(z.note||'').slice(0,500)},
+  loads:(Array.isArray(r.loads)?r.loads:[]).slice(0,40).map(cleanLoad),
+  sources:(Array.isArray(r.sources)?r.sources:[]).slice(0,40).map(cleanSrc),
+  quick:cleanLoad(r.quick||mkLoad(preset('laptop12')))};
+}
+let S=null,T=null,ui={tab:'quick',open:{},modal:null,cb:null};
+const find=id=>id==='battery'?S.battery:id==='inverter'?S.inverter:id==='bluetti'?S.bluetti:id==='quick'?S.quick:S.loads.find(x=>x.id===id)||S.sources.find(x=>x.id===id);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- maths ---------- */
+function lc(d){
+ const I=S.inverter,Z=S.bluetti,ie=Math.max(.5,I.eff/100);
+ const w=d.mode==='A'?d.value*d.volts:d.value,duty=clamp(d.duty,0,100)/100,e=w*d.hours*duty;
+ const sup=(d.from==='bluetti'&&Z.enabled)?'bluetti':'house',warn=[];let draw,peak=null;
+ if(sup==='house'){
+  if(d.volts===240){draw=e/ie;peak=w/ie/12;if(!I.enabled)warn.push('Needs the inverter switched on');if(w>I.ratedW)warn.push('Bigger than the '+n(I.ratedW,0)+'W inverter — try the Bluetti')}
+  else{draw=e;peak=w/12}
+ }else{draw=e/Math.max(.5,(d.volts===240?Z.acEff:Z.dcEff)/100)}
+ const cap=sup==='house'?S.battery.ah*12:Z.wh;
+ const pct=cap>0?draw/cap*100:0;
+ return{w,e,sup,draw,ah:sup==='house'?draw/12:0,peak,warn,pct,lv:LV(pct)};
+}
+function calc(){
+ const B=S.battery,I=S.inverter,Z=S.bluetti,ce=B.chem==='lead'?.85:.95;
+ const L={},SR={};let loadAh=0,bWhUse=0,mainsH=0,acW=0,peakA=0,peakW=0;
+ S.loads.forEach(d=>{const r=lc(d);L[d.id]=r;if(!d.on)return;
+  if(r.sup==='house'){loadAh+=r.ah;peakA+=r.peak||0;peakW+=r.w;if(d.volts===240){mainsH=Math.max(mainsH,d.hours);acW+=r.w}}else bWhUse+=r.draw});
+ const invHours=I.enabled?(I.auto?mainsH:I.hours):0,invWh=I.enabled?I.idleW*invHours:0,invAh=invWh/12;
+ const invPct=B.ah>0?invAh/B.ah*100:0;
+ let srcAh=0,bWhIn=0;
+ S.sources.forEach(s=>{
+  const raw=s.type==='solar'?s.watts*s.eqH:s.type==='other'?(s.mode==='A'?s.value*12:s.value)*s.hours:s.amps*12*s.hours;
+  const to=(s.to==='bluetti'&&Z.enabled)?'bluetti':'house';
+  const wh=to==='house'?((s.type==='acdc'||s.type==='dcdc')?raw*ce:raw):raw*Z.chEff/100;
+  SR[s.id]={raw,wh,to,ah:to==='house'?wh/12:0};
+  if(s.on){if(to==='house')srcAh+=wh/12;else bWhIn+=wh}});
+ return{L,SR,loadAh,invHours,invWh,invAh,invPct,invLv:LV(invPct),srcAh,bWhUse,bWhIn,acW,ce,peakA,peakW,mainsH};
+}
+
+/* ---------- html helpers ---------- */
+const fld=(label,inner,hint)=>`<div class="fld"><label>${label}</label>${inner}${hint?`<div class="hint">${hint}</div>`:''}</div>`;
+const inp=(id,f,v,o={})=>o.text?`<input type="text" maxlength="60" data-id="${id}" data-f="${f}" value="${esc(v)}">`:`<input type="number" inputmode="decimal" step="any" min="0" data-t="num" data-id="${id}" data-f="${f}" value="${esc(Math.round(v*1000)/1000)}">`;
+const seg=(id,f,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>`<button type="button" class="chip ${String(cur)===String(v)?'sel':''}" data-a="set" data-id="${id}" data-f="${f}" data-v="${esc(v)}" ${typeof v==='number'?'data-t="num"':''}>${l}</button>`).join('')}</div>`;
+const note=(id,v)=>fld('Notes',`<textarea rows="2" data-id="${id}" data-f="note" placeholder="Anything worth remembering…">${esc(v||'')}</textarea>`);
+function shell(id,on,icon,name,editor){const open=ui.open[id];
+ return `<div class="item ${on?'':'off'}"><div class="row"><button class="sw ${on?'on':''}" data-a="tog" data-id="${id}" role="switch" aria-checked="${on}" aria-label="On or off"></button><button class="head" data-a="open" data-id="${id}" aria-expanded="${!!open}"><span class="ico">${ico(icon,44)}</span><span class="nm"><b>${esc(name)}</b><small data-sub="${id}"></small></span><span class="res" data-res="${id}"></span><span class="chev">${open?'▾':'▸'}</span></button></div>${open?`<div class="ed">${editor}</div>`:''}</div>`}
+const actions=(id,dup=true)=>`<div class="btns"><button class="btn small ghost" data-a="icon" data-id="${id}">🎨 Change icon</button>${dup?`<button class="btn small ghost" data-a="dup" data-id="${id}">⧉ Copy</button>`:''}<button class="btn small red" data-a="del" data-id="${id}">Delete</button></div>`;
+
+function loadFields(d,id){
+ return fld('Name',inp(id,'name',d.name,{text:1}))
+ +fld('Runs on',seg(id,'volts',[[12,'12V'],[240,'240V mains (via inverter)']],d.volts))
+ +`<div class="two">${fld(d.mode==='A'?'Current (amps)':'Power (watts)',inp(id,'value',d.value))}${fld('Enter as',seg(id,'mode',[['W','Watts'],['A','Amps']],d.mode))}</div>`
+ +`<div class="two">${fld('Hours used per day',inp(id,'hours',d.hours))}${fld('Actually running (% of time)',inp(id,'duty',d.duty),'A fridge cycles — about 35%')}</div>`}
+const loadCard=d=>shell(d.id,d.on,d.icon,d.name,loadFields(d,d.id)
+ +(S.bluetti.enabled?fld('Powered from',seg(d.id,'from',[['house','House battery'],['bluetti','Bluetti']],d.from)):'')
+ +note(d.id,d.note)+`<div class="calc" data-det="${d.id}"></div>`+actions(d.id));
+const invCard=()=>{const I=S.inverter;return shell('inverter',I.enabled,'inverter',I.name,
+ fld('Name',inp('inverter','name',I.name,{text:1}))
+ +`<div class="two">${fld('Rated power (W)',inp('inverter','ratedW',I.ratedW))}${fld('Efficiency (%)',inp('inverter','eff',I.eff))}</div>`
+ +`<div class="two">${fld('Idle draw (W)',inp('inverter','idleW',I.idleW),'Used just by being switched on')}${fld('Hours switched on',seg('inverter','auto',[[true,'Auto'],[false,'I’ll set it']],I.auto)+(I.auto?'<div class="hint">Auto = as long as your longest mains item</div>':inp('inverter','hours',I.hours)))}</div>`
+ +note('inverter',I.note)+`<div class="calc" data-det="inverter"></div>`)};
+
+function solarEditor(s){const id=s.id;
+ return fld('Name',inp(id,'name',s.name,{text:1}))+fld('Panel power (W)',inp(id,'watts',s.watts))
+ +fld('Season',seg(id,'season',Object.entries(SEASON).map(([k,v])=>[k,v.e+' '+v.l]),s.season))
+ +fld('Weather',seg(id,'weather',Object.entries(WEATHER).map(([k,v])=>[k,v.e+' '+v.l]),s.weather))
+ +fld('Where you’re parked',seg(id,'shade',Object.entries(SHADE).map(([k,v])=>[k,v.e+' '+v.l]),s.shade))
+ +fld('Full-power hours per day',inp(id,'eqH',s.eqH),'Filled in from the choices above (UK-ish guesses) — overtype if you know better');}
+function chargerEditor(s){const id=s.id,dc=s.type==='dcdc';
+ return fld('Name',inp(id,'name',s.name,{text:1}))
+ +fld('Charger size (amps)',seg(id,'amps',dc?[[50,'50A'],[25,'25A']]:[[30,'30A'],[15,'15A'],[7.5,'7.5A']],s.amps)+`<div style="margin-top:6px">${inp(id,'amps',s.amps)}</div>`)
+ +fld(dc?'Hours driving per day':'Hours plugged in per day',seg(id,'hours',dc?[[1,'1h'],[2,'2h'],[4,'4h']]:[[2,'2h'],[8,'8h']],s.hours)+(dc?'':'<button type="button" class="chip" data-a="fullh" data-id="'+id+'">Flat → full</button>')+`<div style="margin-top:6px">${inp(id,'hours',s.hours)}</div>`)}
+function otherEditor(s){const id=s.id;
+ return fld('Name',inp(id,'name',s.name,{text:1}))
+ +`<div class="two">${fld(s.mode==='A'?'Amps (at 12V)':'Watts',inp(id,'value',s.value))}${fld('Enter as',seg(id,'mode',[['W','Watts'],['A','Amps']],s.mode))}</div>`+fld('Hours per day',inp(id,'hours',s.hours))}
+const srcCard=s=>shell(s.id,s.on,s.icon,s.name,(s.type==='solar'?solarEditor(s):s.type==='other'?otherEditor(s):chargerEditor(s))
+ +(S.bluetti.enabled?fld('Charges',seg(s.id,'to',[['house','House battery'],['bluetti','Bluetti']],s.to)):'')
+ +note(s.id,s.note)+`<div class="calc" data-det="${s.id}"></div>`+actions(s.id));
+
+function batNow(){const B=S.battery;
+ return `<div class="card"><div class="h2">🔋 Battery right now</div>
+ <div class="pctrow"><input type="range" min="0" max="100" step="1" data-t="num" data-id="battery" data-f="soc" value="${Math.round(B.soc)}" aria-label="Battery charge percent"><input type="number" inputmode="decimal" step="any" min="0" max="100" data-t="num" data-id="battery" data-f="soc" value="${Math.round(B.soc*10)/10}" aria-label="Percent"><b>%</b></div>
+ <div class="two">${fld('…or amp-hours left',inp('battery','ahleft',Math.round(B.ah*B.soc/10)/10))}${fld('Battery size (Ah)',inp('battery','ah',B.ah))}</div>
+ <div class="mini" data-out="batnow" style="margin-top:8px"></div></div>`}
+
+/* ---------- charts ---------- */
+function chart(net,label){
+ const B=S.battery;if(B.ah<=0)return '';
+ const res=B.ah*(1-B.usable/100);let lv=B.ah*B.soc/100;const pts=[lv];
+ for(let d=1;d<=7;d++){lv=clamp(lv+net,0,B.ah);pts.push(lv)}
+ const W=320,H=116,top=16,bh=76,bw=28,gap=(W-16-8*bw)/7;let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">`;
+ pts.forEach((v,i)=>{const x=8+i*(bw+gap),h=Math.max(2,bh*v/B.ah),y=top+bh-h,low=v<=res+.01;
+  s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="5" fill="${low?'var(--tomato)':'var(--teal)'}" stroke="var(--wood-d)" stroke-width="2"/><text x="${x+bw/2}" y="${y-3}" text-anchor="middle" class="tx" font-size="10">${Math.round(v/B.ah*100)}%</text><text x="${x+bw/2}" y="${H-3}" text-anchor="middle" class="tx" font-size="10">${i?'Day '+i:'Now'}</text>`});
+ if(res>0){const ry=top+bh-bh*res/B.ah;s+=`<line x1="4" x2="${W-4}" y1="${ry}" y2="${ry}" stroke="var(--ink)" stroke-dasharray="4 3" stroke-width="1.5"/>`}
+ return s+'</svg>'+(res>0?'<div class="mini" style="margin-top:6px">Dashed line = bottom of the range you want to use. Red bars are at or below it.</div>':'')}
+
+function summaryHTML(){
+ const B=S.battery,Z=S.bluetti,pc=x=>B.ah>0?x/B.ah*100:0;
+ const reserve=B.ah*(1-B.usable/100),start=B.ah*B.soc/100,avail=Math.max(0,start-reserve);
+ const use=T.loadAh+T.invAh,net=T.srcAh-use,days=net>=0?Infinity:avail/-net,daysNo=use>0?avail/use:Infinity;
+ if(!S.loads.length&&!S.sources.length&&!S.inverter.enabled)return '<div class="h2">Overview</div><div class="empty">Add a load or a charger below and your totals show up here.</div>';
+ let h=`<div class="h2">Overview</div><div class="stats">
+ <div class="stat"><div class="k">Using</div><div class="v neg">−${n(use,1)} Ah</div><div class="s">per day · ${n(pc(use),0)}% of battery</div></div>
+ <div class="stat"><div class="k">Making</div><div class="v pos">+${n(T.srcAh,1)} Ah</div><div class="s">per day · ${n(pc(T.srcAh),0)}% of battery</div></div>
+ <div class="stat"><div class="k">Net per day</div><div class="v ${net<0?'neg':'pos'}">${net<0?'−':'+'}${n(Math.abs(net),1)} Ah</div><div class="s">≈ ${n(net*12,0)} Wh</div></div>
+ <div class="stat"><div class="k">Battery lasts</div><div class="v">${net>=0?'Covered 🎉':dur(days)}</div><div class="s">${use>0?'with no charging: '+dur(daysNo):'nothing running'}</div></div></div>
+ <div class="mini" style="margin-top:8px">Right now: ${n(start,0)} Ah (${n(start*12,0)} Wh) in the tank, ${n(avail,0)} Ah usable above your reserve.</div>`;
+ const items=[];S.loads.forEach(d=>{const r=T.L[d.id];if(d.on&&r.sup==='house'&&r.ah>0)items.push({name:d.name,icon:d.icon,ah:r.ah,lv:r.lv})});
+ if(T.invAh>0)items.push({name:S.inverter.name+' (idle)',icon:'inverter',ah:T.invAh,lv:T.invLv});
+ items.sort((a,b)=>b.ah-a.ah);
+ if(items.length){const mx=items[0].ah;
+  h+=`<div class="h2" style="margin-top:14px">Where the power goes</div><div class="bars">`+items.slice(0,10).map(i=>`<div class="brow"><span class="ib">${ico(i.icon,24)}</span><div class="bt" title="${esc(i.name)}"><i class="i-${i.lv[0]}" style="width:${Math.max(4,i.ah/mx*100)}%"></i><span>${esc(i.name.length>24?i.name.slice(0,23)+'…':i.name)}</span></div><b>${n(i.ah,1)} Ah</b></div>`).join('')+`</div>
+  <div class="mini" style="margin-top:6px">Badges: <span class="lv low">Low</span> under 3% of the battery a day · <span class="lv med">Medium</span> 3–8% · <span class="lv high">High</span> over 8%.</div>
+  <div class="tip">Biggest user: <b>${esc(items[0].name)}</b> — ${n(items[0].ah/use*100,0)}% of everything you use.</div>`}
+ h+=`<div class="h2" style="margin-top:14px">Next 7 days</div>`+chart(net,'Battery level over the next seven days')+`<div class="mini">Starts from the charge above and repeats today’s totals each day.</div>`;
+ if(net<0){const deficit=-net,sol=S.sources.find(s=>s.type==='solar');
+  const eq=sol?sol.eqH:solarH({season:'spring',weather:'bright',shade:'open'}),cond=sol?`${SEASON[sol.season].l.toLowerCase()}, ${WEATHER[sol.weather].l.toLowerCase()}, ${SHADE[sol.shade].l.toLowerCase()}`:'spring, bright cloud, open sky';
+  h+=`<div class="tip">To break even you’d need roughly one of these <i>extra</i>:<br>☀️ ${eq>0?n(deficit*12/eq,0)+' W more solar':'sun'} (${cond})<br>🔌 ${n(deficit/(30*T.ce),1)} h a day on a 30 A mains charger<br>🚗 ${n(deficit/(50*T.ce),1)} h a day driving with a 50 A DC-DC</div>`}
+ if(T.peakA>0)h+=`<div class="mini" style="margin-top:8px">⚡ If everything switched on at once: about ${n(T.peakA,0)} A (${n(T.peakW,0)} W) from the battery.${T.acW>S.inverter.ratedW?' Your mains items add up to more than the inverter can give — fine if they’re not on together.':''}</div>`;
+ if(Z.enabled){const aw=Z.wh*Z.soc/100,bn=T.bWhIn-T.bWhUse;
+  h+=`<div class="tip">${ico('bluetti',22)} <b>${esc(Z.name)}</b>: using ${n(T.bWhUse,0)} Wh/day, charging +${n(T.bWhIn,0)} Wh/day. ${n(aw,0)} Wh left — ${bn>=0?'covered 🎉':'lasts '+dur(aw/-bn)}.</div>`}
+ return h}
+
+function quickHTML(){
+ const q=S.quick,B=S.battery,r=lc(q),start=B.ah*B.soc/100,avail=Math.max(0,start-B.ah*(1-B.usable/100)),full=B.ah*B.usable/100;
+ const perH=q.hours>0?r.draw/q.hours:r.e>0?0:0,whPerHour=r.w*clamp(q.duty,0,100)/100/(q.volts===240?Math.max(.5,S.inverter.eff/100):1);
+ const hrs=whPerHour>0?avail*12/whPerHour:Infinity;
+ let h=`<div class="h2">${ico(q.icon,28)} ${esc(q.name)}</div><div class="big neg">−${n(r.ah,1)} Ah <span class="dim" style="font:600 16px Nunito">per day</span> <span class="lv ${r.lv[0]}">${r.lv[1]}</span></div>
+ <div class="mini">${n(r.draw,0)} Wh a day from the battery · ${n(r.peak,1)} A while it’s on</div>
+ <div class="bt" style="margin-top:10px;height:24px"><i class="i-${r.lv[0]}" style="width:${clamp(r.pct,1,100)}%"></i><span style="line-height:20px">${n(r.pct,1)}% of the battery per day</span></div>
+ <div class="stats" style="margin-top:12px"><div class="stat"><div class="k">Full battery alone</div><div class="v">${r.ah>0?dur(full/r.ah):'—'}</div><div class="s">of this gadget, nothing else</div></div>
+ <div class="stat"><div class="k">On current charge</div><div class="v">${r.ah>0?dur(avail/r.ah):'—'}</div><div class="s">${isFinite(hrs)?n(hrs,0)+(Math.round(hrs)===1?' hour':' hours')+' of actual use':''}</div></div></div>`;
+ if(q.volts===240)h+=`<div class="tip">Includes the inverter’s ${n(100-S.inverter.eff,0)}% conversion loss. Its idle draw isn’t counted here.${r.warn.length?'<br><span class="warn">⚠ '+esc(r.warn[0])+'</span>':''}</div>`;
+ h+=`<div class="h2" style="margin-top:14px">This gadget alone, from your current charge</div>`+chart(-r.ah,'Battery level with only this gadget running')
+ +`<div class="btns"><button class="btn teal" data-a="qadd" ${S.loads.length>=MAX?'disabled':''}>＋ Add to my van</button></div>`;
+ return h}
+
+/* ---------- tabs ---------- */
+function tabQuick(){const q=S.quick;
+ return batNow()+`<div class="card"><div class="h2">One gadget check</div><div class="scroller">${LOAD_PRESETS.map(p=>`<button class="tile ${q.k===p.k?'sel':''}" data-a="qpick" data-k="${p.k}">${ico(p.icon,40)}<span>${esc(p.name.replace(/ \(.*\)/,''))}</span><small>${p.volts}V</small></button>`).join('')}</div>${loadFields(q,'quick')}</div><div class="card" data-out="quick"></div>`}
+function tabVan(){
+ return `<div class="sticky" data-out="sticky"></div><div class="card" data-out="summary"></div>${batNow()}
+ <div class="sec"><span>Using power</span><button class="btn small" data-a="addload" ${S.loads.length>=MAX?'disabled':''}>＋ Add</button></div>
+ <div class="scroller" aria-label="Quick add">${QUICK_ADD.map(k=>{const p=preset(k);return `<button class="tile" data-a="addpreset" data-k="${k}">${ico(p.icon,34)}<span>＋ ${esc(p.name.replace(/ \(.*\)/,''))}</span></button>`}).join('')}</div>
+ ${invCard()}${S.loads.map(loadCard).join('')}
+ <div class="sec"><span>Making power</span><button class="btn small" data-a="addsrc" ${S.sources.length>=MAX?'disabled':''}>＋ Add</button></div>
+ ${S.sources.length?S.sources.map(srcCard).join(''):'<div class="empty">No solar or chargers yet — add some!</div>'}`}
+function tabBattery(){const B=S.battery,Z=S.bluetti;
+ return `<div class="card"><div class="h2">${ico('srcother',28)} House battery (12V)</div>
+ ${fld('Size (amp-hours)',seg('battery','ah',[[100,'100'],[150,'150'],[200,'200'],[300,'300']],B.ah)+`<div style="margin-top:6px">${inp('battery','ah',B.ah)}</div>`)}
+ ${fld('Battery type',seg('battery','chem',[['lifepo4','Lithium (LiFePO₄)'],['lead','Lead-acid / AGM']],B.chem))}
+ ${fld('How much of it you’re happy to use (%)',inp('battery','usable',B.usable),'Lithium ≈ 90%, lead-acid ≈ 50% to keep it healthy')}
+ <div class="mini" data-out="batinfo" style="margin-top:8px"></div></div>${batNow()}
+ <div class="card"><div class="h2">${ico('bluetti',28)} Second battery (Bluetti)</div>
+ <div class="seg">${seg('bluetti','enabled',[[false,'Not using one'],[true,'I have one']],Z.enabled)}</div>
+ ${Z.enabled?fld('Name',inp('bluetti','name',Z.name,{text:1}))+fld('Capacity (Wh)',seg('bluetti','wh',[[300,'300'],[700,'700'],[1100,'1100'],[2000,'2000']],Z.wh)+`<div style="margin-top:6px">${inp('bluetti','wh',Z.wh)}</div>`)
+ +fld('Its charge now (%)',inp('bluetti','soc',Z.soc))
+ +`<div class="two">${fld('12V output efficiency %',inp('bluetti','dcEff',Z.dcEff))}${fld('Mains output efficiency %',inp('bluetti','acEff',Z.acEff))}</div>`+fld('Charging efficiency %',inp('bluetti','chEff',Z.chEff))
+ +note('bluetti',Z.note)+`<div class="tip">Switch any load or charger to the Bluetti from its card on the Van tab. Mains loads on the Bluetti skip your inverter — handy for the 1600W hob.</div>`:'<div class="hint" style="margin-top:6px">Turn it on to run some loads from it, or charge it from your solar or chargers.</div>'}</div>`}
+function tabSave(){
+ return `<div class="card"><div class="h2">💾 Save &amp; move to another phone</div>
+ <p style="margin:0 0 8px">Everything is kept in this browser automatically, but browsers can forget — so save a file as a backup.</p>
+ <div class="btns"><button class="btn teal" data-a="export">⬇ Save to file</button><button class="btn" data-a="copy">📋 Copy data</button></div>
+ <div class="fld"><label>Load from a file</label><input type="file" id="file" accept=".json,application/json,text/plain"></div>
+ <div class="fld"><label>…or paste data here</label><textarea class="json" id="paste" placeholder="Paste copied data here"></textarea></div>
+ <div class="btns"><button class="btn" data-a="importpaste">Load pasted data</button></div>
+ <div class="tip">To move to a new phone: save the file (or copy the data and message it to yourself), open this app on the other phone, and load it here.</div></div>
+ <div class="card"><div class="h2">Start again</div><div class="btns"><button class="btn ghost" data-a="reset-ex">Example van</button><button class="btn red" data-a="reset-empty">Empty van</button></div></div>
+ <div class="card"><div class="h2">About the numbers</div><p class="mini" style="margin:0">Estimates only. Solar hours are rough UK-style guesses, chargers are assumed to deliver their full current, and battery voltage is treated as 12V. Check cable and fuse sizes with the real figures for your kit.</p></div>`}
+
+/* ---------- render ---------- */
+const NAV=[['quick','⚡','Quick'],['van','🚐','Van'],['battery','🔋','Battery'],['save','💾','Save']];
+function render(){
+ const body=ui.tab==='quick'?tabQuick():ui.tab==='van'?tabVan():ui.tab==='battery'?tabBattery():tabSave();
+ document.getElementById('app').innerHTML=`<header class="sign">${VAN}<div><h1>Wheelburrow Wattage Worker Outerer</h1><p>Campervan power planner</p></div></header>${body}${peeks()}`;
+ document.getElementById('nav').innerHTML=NAV.map(([k,e,l])=>`<button class="${ui.tab===k?'on':''}" data-a="tab" data-v="${k}"><b>${e}</b>${l}</button>`).join('');
+ const f=document.getElementById('file');if(f)f.addEventListener('change',onFile);
+ refresh();renderModal();
+}
+function setOut(name,html){document.querySelectorAll(`[data-out="${name}"]`).forEach(e=>{e.innerHTML=html})}
+function refresh(){
+ T=calc();const B=S.battery,Z=S.bluetti;
+ S.loads.forEach(d=>{const r=T.L[d.id];
+  const sub=`${n(r.w,0)} W · ${n(d.hours,2)} h/day`+(d.duty<100?` · ${n(d.duty,0)}% on`:'')+(r.sup==='bluetti'?' · Bluetti':'');
+  put('sub',d.id,esc(sub)+(r.warn.length?` <span class="warn">⚠ ${esc(r.warn[0])}</span>`:''));
+  put('res',d.id,r.sup==='bluetti'?`<span class="neg">−${n(r.draw,0)} Wh</span><small><span class="lv ${r.lv[0]}">${r.lv[1]}</span></small>`:`<span class="neg">−${n(r.ah,1)} Ah</span><small><span class="lv ${r.lv[0]}">${r.lv[1]}</span> /day</small>`);
+  put('det',d.id,`Takes <b>${n(r.draw,0)} Wh</b> a day${d.volts===240&&r.sup==='house'?' from the battery (including inverter loss)':''} — ${n(r.pct,1)}% of ${r.sup==='house'?'the battery':'the Bluetti'}.${r.peak?`<br>Pulls about ${n(r.peak,1)} A while it’s on.`:''}`)});
+ const I=S.inverter;
+ put('sub','inverter',esc(`${n(I.ratedW,0)} W · idle ${n(I.idleW,0)} W · on ${n(T.invHours,1)} h`));
+ put('res','inverter',I.enabled?`<span class="neg">−${n(T.invAh,1)} Ah</span><small><span class="lv ${T.invLv[0]}">${T.invLv[1]}</span> /day</small>`:'<span class="dim">off</span>');
+ put('det','inverter',`Just by being on it uses <b>${n(T.invWh,0)} Wh</b> a day (${n(T.invAh,1)} Ah). Switch it off when you’re not using mains. Conversion loss for each mains item is counted on that item.`);
+ S.sources.forEach(s=>{const r=T.SR[s.id],pc=B.ah>0?r.ah/B.ah*100:0;
+  const sub=s.type==='solar'?`${n(s.watts,0)} W · ≈${n(s.eqH,1)} h full power`:s.type==='other'?`${n(s.mode==='A'?s.value*12:s.value,0)} W · ${n(s.hours,1)} h/day`:`${n(s.amps,1)} A · ${n(s.hours,1)} h ${s.type==='dcdc'?'driving':'plugged in'}`;
+  put('sub',s.id,esc(sub)+(r.to==='bluetti'?' · to Bluetti':''));
+  put('res',s.id,r.to==='house'?`<span class="pos">+${n(r.ah,1)} Ah</span><small>${n(pc,0)}% /day</small>`:`<span class="pos">+${n(r.wh,0)} Wh</span><small>Bluetti</small>`);
+  let h=r.to==='house'?`Puts back <b>${n(r.ah,1)} Ah</b> a day (${n(r.wh,0)} Wh, ${n(pc,0)}% of the battery).`:`Puts <b>${n(r.wh,0)} Wh</b> a day into the Bluetti.`;
+  if(s.type==='solar')h+=`<br>≈ ${n(s.eqH,1)} h at full power × ${n(s.watts,0)} W.`;
+  if((s.type==='acdc'||s.type==='dcdc')&&s.amps>0){const rate=s.amps*T.ce,f0=B.ah/rate;
+   h+=`<br>Flat → full: <b>${n(f0,1)} h</b> of charging`+(s.hours>0?` (${n(f0/s.hours,1)} days at ${n(s.hours,1)} h/day)`:'');
+   if(B.soc<100){const f1=B.ah*(100-B.soc)/100/rate;h+=`<br>From ${n(B.soc,0)}% → full: <b>${n(f1,1)} h</b>`}}
+  put('det',s.id,h)});
+ setOut('summary',summaryHTML());
+ const use=T.loadAh+T.invAh,net=T.srcAh-use,start=B.ah*B.soc/100,avail=Math.max(0,start-B.ah*(1-B.usable/100));
+ setOut('sticky',`<span>Net ${net<0?'−':'+'}${n(Math.abs(net),1)} Ah/day</span><span>${net>=0?'Covered 🎉':'Lasts '+dur(avail/-net)}</span>`);
+ setOut('batnow',`${n(start,0)} Ah · ${n(start*12,0)} Wh in the battery, ${n(avail,0)} Ah usable above the reserve.`);
+ setOut('batinfo',`Total ${n(B.ah*12,0)} Wh · you’ll use up to ${n(B.ah*B.usable/100,0)} Ah (${n(B.ah*B.usable/100*12,0)} Wh).`);
+ if(ui.tab==='quick')setOut('quick',quickHTML());
+}
+function put(kind,id,html){document.querySelectorAll(`[data-${kind}="${id}"]`).forEach(e=>{e.innerHTML=html})}
+function syncBat(src){const B=S.battery;
+ document.querySelectorAll('[data-id="battery"][data-f="soc"]').forEach(x=>{if(x!==src)x.value=x.type==='range'?Math.round(B.soc):Math.round(B.soc*10)/10});
+ document.querySelectorAll('[data-id="battery"][data-f="ahleft"]').forEach(x=>{if(x!==src)x.value=Math.round(B.ah*B.soc/10)/10});
+ document.querySelectorAll('[data-id="battery"][data-f="ah"]').forEach(x=>{if(x!==src)x.value=B.ah})}
+
+/* ---------- modals ---------- */
+function renderModal(){const m=document.getElementById('modal');const k=ui.modal;if(!k){m.innerHTML='';return}
+ let h='';
+ const tile=(p)=>`<button class="tile" data-a="addpreset" data-k="${p.k}">${ico(p.icon,40)}<span>${esc(p.name)}</span><small>${p.w}W</small></button>`;
+ if(k==='addload')h=`<h3>Add something that uses power</h3><h4>12V</h4><div class="grid">${LOAD_PRESETS.filter(p=>p.volts===12).map(tile).join('')}</div><h4>240V mains (needs the inverter)</h4><div class="grid">${LOAD_PRESETS.filter(p=>p.volts===240).map(tile).join('')}</div>`;
+ else if(k==='addsrc'){const t=(key,ic,l,s)=>`<button class="tile" data-a="addsource" data-k="${key}">${ico(ic,40)}<span>${l}</span><small>${s}</small></button>`;
+  h=`<h3>Add something that makes power</h3><div class="grid">${t('solar','solar','Solar panels','480W')}${t('acdc30','acdc','Mains charger','30A')}${t('acdc15','acdc','Mains charger','15A')}${t('acdc75','acdc','Mains charger','7.5A')}${t('dcdc50','dcdc','DC-DC charger','50A')}${t('dcdc25','dcdc','DC-DC charger','25A')}${t('other','srcother','Something else','custom')}</div>`}
+ else if(k==='icon')h=`<h3>Pick an icon</h3><div class="grid">${ICON_ORDER.map(i=>`<button class="tile" data-a="seticon" data-v="${i}">${ico(i,40)}</button>`).join('')}</div>`;
+ else if(k==='ask')h=`<h3>${esc(ui.ask.q)}</h3><div class="btns"><button class="btn red" data-a="askyes">${esc(ui.ask.y)}</button><button class="btn ghost" data-a="closemodal">Cancel</button></div>`;
+ m.innerHTML=`<div class="ov" data-a="closemodal"><div class="modal" role="dialog" aria-modal="true">${h}<div class="btns"><button class="btn ghost small" data-a="closemodal">Close</button></div></div></div>`}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true},2800)}
+function ask(q,y,fn){ui.ask={q,y};ui.cb=fn;ui.modal='ask';renderModal()}
+
+/* ---------- hidden critters ---------- */
+const critter=(k,cls)=>`<button class="crit ${cls}" data-a="crit" aria-label="A little ${k}">${ico(k,44)}</button>`;
+const peeks=()=>{const p={quick:[['mouse']],van:[['fox']],battery:[['mouse']],save:[['mouse'],['fox']]}[ui.tab]||[];return `<div class="peekrow">${p.map(([k])=>`<button class="crit peek" data-a="crit" aria-label="A little ${k}">${ico(k,48)}</button>`).join('')}</div>`};
+function bubble(el){const b=document.getElementById('bubble'),r=el.getBoundingClientRect();
+ b.textContent=['kissies','redactions'][Math.random()<.5?0:1];b.hidden=false;
+ const w=b.offsetWidth;b.style.left=clamp(r.left+r.width/2-w/2,8,window.innerWidth-w-8)+'px';b.style.top=Math.max(8,r.top-b.offsetHeight-10)+'px';
+ const tail=clamp(r.left+r.width/2-parseFloat(b.style.left),14,w-14);b.style.setProperty('--tail',tail+'px');
+ el.classList.remove('wig');void el.offsetWidth;el.classList.add('wig');
+ clearTimeout(bubble.t);bubble.t=setTimeout(()=>{b.hidden=true},1900)}
+
+/* ---------- events ---------- */
+function afterSet(o,f){
+ if(o.type==='solar'&&['season','weather','shade'].includes(f))o.eqH=solarH(o);
+ if(o===S.battery&&f==='chem'){o.usable=o.chem==='lead'?50:90}
+}
+function openAfter(o){ui.open[o.id]=true;ui.modal=null;render();setTimeout(()=>{const e=document.querySelector(`[data-sub="${o.id}"]`);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})},50)}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=el.dataset.id;
+ if(a==='closemodal'&&e.target!==el&&!el.classList.contains('btn'))return;
+ switch(a){
+  case 'tab':ui.tab=el.dataset.v;ui.modal=null;window.scrollTo(0,0);render();break;
+  case 'open':ui.open[id]=!ui.open[id];render();break;
+  case 'tog':{const o=find(id);if(!o)break;if(id==='inverter')o.enabled=!o.enabled;else o.on=!o.on;save();render();break}
+  case 'set':{const o=find(id);if(!o)break;let v=el.dataset.v;if(el.dataset.t==='num')v=num(v,0);else if(v==='true')v=true;else if(v==='false')v=false;o[el.dataset.f]=v;afterSet(o,el.dataset.f);save();render();break}
+  case 'fullh':{const s=find(id);if(!s||!s.amps)break;s.hours=Math.ceil(S.battery.ah/(s.amps*T.ce)*10)/10;save();render();break}
+  case 'addload':ui.modal='addload';renderModal();break;
+  case 'addsrc':ui.modal='addsrc';renderModal();break;
+  case 'addpreset':{if(S.loads.length>=MAX){toast('That’s the most loads for now');break}const l=mkLoad(preset(el.dataset.k));S.loads.push(l);save();ui.open[l.id]=true;ui.modal=null;render();toast('Added '+l.name);break}
+  case 'addsource':{if(S.sources.length>=MAX)break;const s=mkSrc(el.dataset.k);S.sources.push(s);save();openAfter(s);break}
+  case 'icon':ui.target=id;ui.modal='icon';renderModal();break;
+  case 'seticon':{const o=find(ui.target);if(o){o.icon=el.dataset.v;save()}ui.modal=null;render();break}
+  case 'dup':{const arr=S.loads.some(x=>x.id===id)?S.loads:S.sources,i=arr.findIndex(x=>x.id===id);if(i<0||arr.length>=MAX)break;const c={...arr[i],id:uid(),name:arr[i].name+' copy'};arr.splice(i+1,0,c);save();ui.open[c.id]=true;render();break}
+  case 'del':{const o=find(id);if(!o)break;ask('Delete “'+o.name+'”?','Delete',()=>{S.loads=S.loads.filter(x=>x.id!==id);S.sources=S.sources.filter(x=>x.id!==id);save();ui.modal=null;render()});break}
+  case 'askyes':{const f=ui.cb;ui.cb=null;if(f)f();break}
+  case 'closemodal':ui.modal=null;renderModal();break;
+  case 'qpick':{const q=mkLoad(preset(el.dataset.k));S.quick=q;save();render();break}
+  case 'qadd':{if(S.loads.length>=MAX)break;const l={...cleanLoad(S.quick),id:uid()};S.loads.push(l);save();toast('Added to your van — see the Van tab');break}
+  case 'crit':bubble(el);break;
+  case 'export':doExport();break;
+  case 'copy':doCopy();break;
+  case 'importpaste':importText(document.getElementById('paste').value);break;
+  case 'reset-ex':ask('Replace everything with the example van?','Replace',()=>{S=defaults();save();ui.modal=null;ui.open={};render()});break;
+  case 'reset-empty':ask('Clear everything and start with an empty van?','Clear it',()=>{const d=defaults();S=clean({battery:d.battery,loads:[],sources:[],quick:d.quick});save();ui.modal=null;ui.open={};render()});break;
+ }
+});
+document.addEventListener('input',e=>{
+ const t=e.target,f=t.dataset&&t.dataset.f;if(!f||!S)return;const o=find(t.dataset.id);if(!o)return;
+ if(f==='ahleft'){o.soc=o.ah>0?clamp(num(t.value,0)/o.ah*100,0,100):0}
+ else{let v=t.value;if(t.dataset.t==='num')v=num(v,0);o[f]=v;if(f==='soc')o.soc=clamp(v,0,100)}
+ if(t.dataset.id==='battery')syncBat(t);
+ save();refresh();
+});
+
+/* ---------- save / load ---------- */
+const payload=()=>JSON.stringify({app:APP,version:1,saved:new Date().toISOString(),state:S},null,2);
+async function doExport(){
+ const json=payload(),name='wheelburrow-van-'+new Date().toISOString().slice(0,10)+'.json';
+ let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
+ if(dl){try{await dl.save({filename:name,data:json});toast('File saved ✔');return}catch(err){if(err&&err.code==='declined')return;toast('This phone wouldn’t save a file — use Copy data instead');return}}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Downloading… if nothing happens, use Copy data')}catch(e){toast('Couldn’t save a file — use Copy data')}
+}
+async function doCopy(){const json=payload();
+ try{await navigator.clipboard.writeText(json);toast('Copied — paste it into a message or note');return}catch(e){}
+ const ta=document.createElement('textarea');ta.value=json;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();
+ let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();
+ if(ok)toast('Copied — paste it into a message or note');
+ else{const p=document.getElementById('paste');if(p){p.value=json;p.select();toast('Select all in the box and copy it from there')}}
+}
+function onFile(e){const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(String(r.result));r.onerror=()=>toast('Couldn’t read that file');r.readAsText(f)}
+function importText(text){
+ let raw;try{raw=JSON.parse(text)}catch(e){toast('That doesn’t look like saved van data');return}
+ const st=raw&&raw.state?raw.state:raw;
+ if(!st||typeof st!=='object'||!st.battery||!Array.isArray(st.loads)){toast('That file isn’t from this app');return}
+ const next=clean(st);
+ ask(`Load “${next.loads.length} loads, ${next.sources.length} sources, ${n(next.battery.ah,0)} Ah” and replace what’s here?`,'Load it',()=>{S=next;save();ui.modal=null;ui.open={};render();toast('Loaded ✔')});
+}
+
+/* ---------- boot ---------- */
+function boot(d){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ S=clean(saved||(d&&d.S)||null);
+ render();
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({S}));
+if(hot&&hot.ready)hot.ready(d=>boot(d||{}));else boot({});
+
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</body></html>
